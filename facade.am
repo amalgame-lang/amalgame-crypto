@@ -1692,6 +1692,17 @@ public class Password {
         return out
     }
 
+    // A key derived from `password` and `salt` by scrypt (RFC 7914) :
+    // N = 2^logN, block size r, parallelism p, keyLen bytes (1 to 1024).
+    // Memory needed : 128 * r * 2^logN bytes (1 GiB at most). Empty on
+    // bad parameters. For a key to encrypt with (AES-256-GCM), not to
+    // store a password (Hash / Verify do that).
+    //   let key: List<int> = Password.Derive(passphrase, salt, 16, 8, 1, 32)
+    public static List<int> Derive(string password, salt: List<int>, logN: int, r: int, p: int, keyLen: int) {
+        if (keyLen < 1 || keyLen > 1024) { return new List<int>() }
+        return Password.scryptDerive(password, salt, logN, r, p, keyLen)
+    }
+
     static List<int> scryptDerive(string password, salt: List<int>,
                                   logN: int, r: int, p: int, outlen: int) {
         var out: List<int> = new List<int>()

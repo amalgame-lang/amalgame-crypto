@@ -357,6 +357,38 @@ public class Program {
             Console.WriteLine("[FAIL] password malformed accepted")
         }
 
+        // ── Key derivation : Password.Derive (scrypt, RFC 7914 test vectors, v0.9.0) ──
+        let dk1: string = Bytes.ToHex(Password.Derive("", new List<int>(), 4, 1, 1, 64))
+        if (dk1 == "77d6576238657b203b19ca42c18a0497f16b4844e3074ae8dfdffa3fede21442fcd0069ded0948f8326a753a0fc81f17e8d3e0fb2e0d3628cf35e20c38d18906") {
+            Console.WriteLine("[PASS] scrypt rfc7914 vector 1")
+        } else {
+            Console.WriteLine("[FAIL] scrypt rfc7914 vector 1 got " + dk1)
+        }
+        let dk2: string = Bytes.ToHex(Password.Derive("password", Bytes.FromString("NaCl"), 10, 8, 16, 64))
+        if (dk2 == "fdbabe1c9d3472007856e7190d01e9fe7c6ad7cbc8237830e77376634b3731622eaf30d92e22a3886ff109279d9830dac727afb94a83ee6d8360cbdfa2cc0640") {
+            Console.WriteLine("[PASS] scrypt rfc7914 vector 2")
+        } else {
+            Console.WriteLine("[FAIL] scrypt rfc7914 vector 2 got " + dk2)
+        }
+        let dk3: string = Bytes.ToHex(Password.Derive("pleaseletmein", Bytes.FromString("SodiumChloride"), 14, 8, 1, 64))
+        if (dk3 == "7023bdcb3afd7348461c06cd81fd38ebfda8fbba904f8e3ea9b543f6545da1f2d5432955613f0fcf62d49705242a9af9e61e85dc0d651e40dfcf017b45575887") {
+            Console.WriteLine("[PASS] scrypt rfc7914 vector 3")
+        } else {
+            Console.WriteLine("[FAIL] scrypt rfc7914 vector 3 got " + dk3)
+        }
+        // An AES-256 key with the cost of an encrypted backup (N = 2^16 : 64 MiB).
+        let dk4: List<int> = Password.Derive("passphrase", Bytes.FromString("0123456789abcdef"), 16, 8, 1, 32)
+        if (dk4.Count() == 32) {
+            Console.WriteLine("[PASS] scrypt 2^16 key of 32 bytes")
+        } else {
+            Console.WriteLine("[FAIL] scrypt 2^16 key length " + String_FromInt(dk4.Count()))
+        }
+        if (Password.Derive("x", new List<int>(), 0, 8, 1, 32).Count() == 0 && Password.Derive("x", new List<int>(), 10, 8, 1, 0).Count() == 0) {
+            Console.WriteLine("[PASS] scrypt bad parameters give no key")
+        } else {
+            Console.WriteLine("[FAIL] scrypt bad parameters gave a key")
+        }
+
         // ── Constant-time compare (G3) ───────────────────────
         let ctA: List<int> = Bytes.FromString("super-secret-token")
         let ctB: List<int> = Bytes.FromString("super-secret-token")

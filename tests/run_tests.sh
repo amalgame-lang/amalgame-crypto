@@ -187,6 +187,11 @@ run_test() {
 # ── Cases ──────────────────────────────────────────────
 echo "── Amalgame.Crypto ────────────────────────"
 run_test "sha256 empty"                 "[PASS] sha256 empty"
+run_test "scrypt RFC 7914 vector 1"     "[PASS] scrypt rfc7914 vector 1"
+run_test "scrypt RFC 7914 vector 2"     "[PASS] scrypt rfc7914 vector 2"
+run_test "scrypt RFC 7914 vector 3"     "[PASS] scrypt rfc7914 vector 3"
+run_test "scrypt 2^16 AES-256 key"      "[PASS] scrypt 2^16 key of 32 bytes"
+run_test "scrypt bad parameters"        "[PASS] scrypt bad parameters give no key"
 run_test "sha256 abc"                   "[PASS] sha256 abc"
 run_test "hmac RFC 4231 TC1"            "[PASS] hmac rfc4231 tc1"
 run_test "hmac fox"                     "[PASS] hmac fox"
