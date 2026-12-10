@@ -38,6 +38,20 @@ class Program {
 }
 ```
 
+### Key derivation (v0.9.0)
+
+`Password.Derive` gives a key from a passphrase and a salt by scrypt
+(RFC 7914) : N = 2^logN, block size r, parallelism p, keyLen bytes. Use it
+for a key to encrypt with ; `Password.Hash` / `Verify` store passwords.
+
+```amalgame
+let salt: List<int> = ...                                              // 16 random bytes, kept with the ciphertext
+let key: List<int> = Password.Derive(passphrase, salt, 16, 8, 1, 32)   // 64 MiB, an AES-256 key
+let box: List<int> = Aead.SealAes256GcmAuto(key, aad, plaintext)
+```
+
+Checked against the three test vectors of RFC 7914 (§12).
+
 See `facade.am` for the full API — `Sha256.Bytes` / `.Hex` /
 `.OfString`, `Hmac.Sha256` / `.Sha256Hex` / `.Sha256OfStrings`.
 
